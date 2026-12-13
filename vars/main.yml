@@ -19,6 +19,9 @@ _roundcubemail_requirements:
     - dbconfig-no-thanks
     - python3-mysqldb
   Suse:
+    - php8-mysql
+    - python3-mysqlclient
+  Suse-15:
     - php7-mysql
     - python3-mysqlclient
   RedHat-7:
@@ -98,7 +101,12 @@ roundcubemail_web_directory: "{{ _roundcubemail_web_directory[ansible_facts['dis
 
 roundcubemail_database_url: "mysql://{{ roundcubemail_database_user }}:{{ roundcubemail_database_password }}@{{ roundcubemail_database_host }}/{{ roundcubemail_database_name }}"
 
-roundcubemail_database_target: "{{ roundcubemail_install_directory }}/SQL/mysql.initial.sql"
+# The openSUSE package ships the SQL files as documentation.
+_roundcubemail_database_target:
+  default: "{{ roundcubemail_install_directory }}/SQL/mysql.initial.sql"
+  Suse: /usr/share/doc/packages/roundcubemail/SQL/mysql.initial.sql
+
+roundcubemail_database_target: "{{ _roundcubemail_database_target[ansible_facts['os_family']] | default(_roundcubemail_database_target['default']) }}"
 
 roundcubemail_file: config.inc.php
 

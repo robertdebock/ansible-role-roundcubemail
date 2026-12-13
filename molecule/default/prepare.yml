@@ -26,3 +26,20 @@
         - name: roundcube
           password: roundcube
           priv: "roundcube.*:ALL"
+
+  post_tasks:
+    # The openSUSE container images do not install documentation, but the
+    # package ships its SQL schema as documentation.
+    - name: Find the zypper excludedocs setting
+      ansible.builtin.stat:
+        path: /usr/etc/zypp/zypp.conf.d/excludedocs.conf
+      register: roundcubemail_excludedocs
+
+    - name: Allow zypper to install documentation
+      ansible.builtin.copy:
+        content: |
+          rpm.install.excludedocs = no
+        dest: /etc/zypp/zypp.conf.d/excludedocs.conf
+        mode: "0644"
+      when:
+        - roundcubemail_excludedocs.stat.exists
