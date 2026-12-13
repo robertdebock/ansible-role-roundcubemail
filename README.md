@@ -60,6 +60,23 @@ The machine needs to be prepared. In CI this is done using [`molecule/default/pr
         - name: roundcube
           password: roundcube
           priv: "roundcube.*:ALL"
+
+  post_tasks:
+    # The openSUSE container images do not install documentation, but the
+    # package ships its SQL schema as documentation.
+    - name: Find the zypper excludedocs setting
+      ansible.builtin.stat:
+        path: /usr/etc/zypp/zypp.conf.d/excludedocs.conf
+      register: roundcubemail_excludedocs
+
+    - name: Allow zypper to install documentation
+      ansible.builtin.copy:
+        content: |
+          rpm.install.excludedocs = no
+        dest: /etc/zypp/zypp.conf.d/excludedocs.conf
+        mode: "0644"
+      when:
+        - roundcubemail_excludedocs.stat.exists
 ```
 
 Also see a [full explanation and example](https://robertdebock.nl/how-to-use-these-roles.html) on how to use these roles.
@@ -133,6 +150,7 @@ This role has been tested on these [container images](https://hub.docker.com/u/r
 |[Debian](https://hub.docker.com/r/robertdebock/debian)|all|
 |[Fedora](https://hub.docker.com/r/robertdebock/fedora)|all|
 |[Ubuntu](https://hub.docker.com/r/robertdebock/ubuntu)|noble, jammy|
+|[opensuse](https://hub.docker.com/r/robertdebock/opensuse)|all|
 
 The minimum version of Ansible (ansible-core) required is 2.20, tests are done with the latest release of ansible-core.
 
