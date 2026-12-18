@@ -12,10 +12,24 @@
     name: "{{ roundcubemail_requirements }}"
     state: present
 
+# The openSUSE package ships the SQL files as documentation, which zypper does not install by default.
+- name: Create a zypper configuration that installs documentation
+  ansible.builtin.copy:
+    content: |
+      [main]
+      rpm.install.excludedocs = no
+    dest: /etc/roundcubemail-zypp.conf
+    owner: root
+    group: root
+    mode: "0644"
+  when:
+    - ansible_facts['os_family'] == "Suse"
+
 - name: Install roundcubemail
   ansible.builtin.package:
     name: "{{ roundcubemail_packages }}"
     state: present
+  environment: "{{ {'ZYPP_CONF': '/etc/roundcubemail-zypp.conf'} if ansible_facts['os_family'] == 'Suse' else {} }}"
   notify:
     - Import mysql table layout
 
