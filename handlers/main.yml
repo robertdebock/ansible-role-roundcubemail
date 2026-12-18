@@ -9,7 +9,7 @@
     login_host: "{{ roundcubemail_database_host }}"
     login_user: "{{ roundcubemail_database_user }}"
     login_password: "{{ roundcubemail_database_password }}"
-  no_log: true
+  no_log: false
 
 - name: Create roundcubemail selinux mod
   ansible.builtin.command:
